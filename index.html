@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXUS VAULT | International Gaming & Social ID Exchange</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-vault"></i></div>
+      <div>
+        <h1>NEXUS <span>VAULT</span></h1>
+        <p id="activeUserLabel">Loading Vault...</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="profit-pill" title="Platform Escrow Commission Earned">
+        <i class="fa-solid fa-coins"></i>
+        <span id="adminProfitDisplay">$0</span>
+      </div>
+      <button class="icon-btn" onclick="openModal('authModal')" title="Account & Role">
+        <i class="fa-solid fa-user-shield"></i>
+      </button>
+      <button class="icon-btn" onclick="openModal('escrowListModal')" title="Escrow Deal Room">
+        <i class="fa-solid fa-handshake"></i>
+        <span class="badge" id="dealCountBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero-card">
+    <div class="hero-top-row">
+      <span class="hero-tag"><i class="fa-solid fa-shield-halved"></i> ZERO-TRUST ESCROW ENGINE</span>
+      <span class="global-tag"><i class="fa-solid fa-earth-americas"></i> GLOBAL</span>
+    </div>
+    <h2>Trade High-Tier Gaming & Social Assets Safely</h2>
+    <p>Verified PUBG, Free Fire, TikTok & Instagram accounts protected by middleman escrow, dispute lock & live deal rooms.</p>
+    <div class="hero-stats">
+      <div><strong>99.4%</strong><span>Escrow Success</span></div>
+      <div><strong>24/7</strong><span>Vault Protection</span></div>
+      <div><strong>8%</strong><span>Deal Fee</span></div>
+    </div>
+  </section>
+
+  <!-- Search & Currency Switcher -->
+  <section class="controls-bar">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="searchInput" placeholder="Search Glacier, Criminal, 200K TikTok, IG..." oninput="renderListings()" />
+    </div>
+    <select id="currencySelect" onchange="renderListings()">
+      <option value="USD">USD ($)</option>
+      <option value="PKR">PKR (Rs)</option>
+      <option value="EUR">EUR (€)</option>
+    </select>
+  </section>
+
+  <!-- Category & Watchlist Bar -->
+  <nav class="categories" id="categoryTabs">
+    <button class="cat-btn active" data-cat="ALL" onclick="selectCategory('ALL', this)">
+      <i class="fa-solid fa-globe"></i> All Vault
+    </button>
+    <button class="cat-btn" data-cat="SAVED" onclick="selectCategory('SAVED', this)">
+      <i class="fa-solid fa-bookmark"></i> Saved <span class="mini-count" id="savedCountBadge">0</span>
+    </button>
+    <button class="cat-btn" data-cat="PUBG" onclick="selectCategory('PUBG', this)">
+      <i class="fa-solid fa-crosshairs"></i> PUBG
+    </button>
+    <button class="cat-btn" data-cat="Free Fire" onclick="selectCategory('Free Fire', this)">
+      <i class="fa-solid fa-fire-flame-curved"></i> Free Fire
+    </button>
+    <button class="cat-btn" data-cat="TikTok" onclick="selectCategory('TikTok', this)">
+      <i class="fa-brands fa-tiktok"></i> TikTok
+    </button>
+    <button class="cat-btn" data-cat="Instagram" onclick="selectCategory('Instagram', this)">
+      <i class="fa-brands fa-instagram"></i> Instagram
+    </button>
+  </nav>
+
+  <!-- Listings Grid -->
+  <main class="listings-section">
+    <div class="section-header">
+      <h3 id="sectionTitle">Featured Verified Accounts</h3>
+      <span id="resultCount">0 IDs</span>
+    </div>
+    <div class="listings-grid" id="listingsGrid"></div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="scrollToTop()">
+      <i class="fa-solid fa-store"></i>
+      <span>Vault</span>
+    </button>
+    <button class="nav-item" onclick="openModal('escrowListModal')">
+      <i class="fa-solid fa-lock"></i>
+      <span>Escrow</span>
+    </button>
+    <button class="sell-fab" onclick="openModal('sellModal')" title="List Account">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+    <button class="nav-item" onclick="openModal('topupModal')">
+      <i class="fa-solid fa-gem"></i>
+      <span>Top-Up</span>
+    </button>
+    <button class="nav-item" onclick="openModal('adminModal')">
+      <i class="fa-solid fa-chart-line"></i>
+      <span>Revenue</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 0: Profile & Role Switcher -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-gear"></i> Trader Identity & Role</h3>
+        <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+      </div>
+      <form onsubmit="saveUserProfile(event)" class="app-form">
+        <label>Trader / Brand Name</label>
+        <input type="text" id="profileNameInput" placeholder="e.g., NexusTrader_Pro" required />
+
+        <label>Role Mode</label>
+        <select id="profileRoleSelect">
+          <option value="Buyer">Buyer (Locks Escrow & Confirms Transfer)</option>
+          <option value="Seller">Seller (Lists Assets & Delivers Credentials)</option>
+          <option value="Middleman Admin">Middleman Admin (Verifies & Resolves Disputes)</option>
+        </select>
+
+        <button type="submit" class="primary-btn full-width">
+          <i class="fa-solid fa-check-circle"></i> Save Trader Profile
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Account Details & Lock Escrow -->
+  <div class="modal-backdrop" id="detailsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-badge" id="detailPlatform">PUBG</span>
+        <button class="close-btn" onclick="closeModal('detailsModal')">&times;</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Sell Account Form -->
+  <div class="modal-backdrop" id="sellModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-tag"></i> List High-Value ID</h3>
+        <button class="close-btn" onclick="closeModal('sellModal')">&times;</button>
+      </div>
+      <form id="sellForm" onsubmit="handleSellSubmit(event)" class="app-form">
+        <label>Category / Platform</label>
+        <select id="sellPlatform" required>
+          <option value="PUBG">PUBG Mobile</option>
+          <option value="Free Fire">Free Fire</option>
+          <option value="TikTok">TikTok</option>
+          <option value="Instagram">Instagram</option>
+        </select>
+
+        <label>Account Title</label>
+        <input type="text" id="sellTitle" placeholder="e.g., PUBG Lv.75 | Glacier M416 + 48 Mythics" required />
+
+        <div class="form-row">
+          <div>
+            <label>Price (USD $)</label>
+            <input type="number" id="sellPrice" min="5" placeholder="150" required />
+          </div>
+          <div>
+            <label>Stats / Followers</label>
+            <input type="text" id="sellMetric" placeholder="Lv.75 • 4.5 KD" required />
+          </div>
+        </div>
+
+        <label>Login & Recovery Details</label>
+        <input type="text" id="sellLogin" placeholder="e.g., OG Gmail + Clean Link" required />
+
+        <label>Description & Rare Highlights</label>
+        <textarea id="sellDesc" rows="3" placeholder="Include skins, bundles, monetization status, or audience region..." required></textarea>
+
+        <div class="fee-preview" id="sellFeePreview">
+          Escrow Commission (8%): <strong>$0.00</strong> | Seller Payout: <strong>$0.00</strong>
+        </div>
+
+        <button type="submit" class="primary-btn full-width">
+          <i class="fa-solid fa-shield-halved"></i> Publish to Nexus Vault
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Live Escrow Deal Room + Dispute Lock + Chat -->
+  <div class="modal-backdrop" id="escrowListModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-handshake"></i> Escrow Deal Room</h3>
+        <button class="close-btn" onclick="closeModal('escrowListModal')">&times;</button>
+      </div>
+      <p class="modal-sub">Verify credentials, lock disputes if needed, release funds & chat live.</p>
+      <div id="escrowDealsContainer" class="deals-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Instant Top-Up Store -->
+  <div class="modal-backdrop" id="topupModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-gem"></i> Instant Game & Creator Top-Up</h3>
+        <button class="close-btn" onclick="closeModal('topupModal')">&times;</button>
+      </div>
+      <p class="modal-sub">High-margin instant packs (12% platform margin).</p>
+      <div class="topup-grid">
+        <div class="topup-item" onclick="buyTopup('660 PUBG UC', 10)">
+          <strong>660 UC</strong>
+          <span>PUBG Mobile</span>
+          <button>$10</button>
+        </div>
+        <div class="topup-item" onclick="buyTopup('1080 FF Diamonds', 9)">
+          <strong>1,080 Diamonds</strong>
+          <span>Free Fire</span>
+          <button>$9</button>
+        </div>
+        <div class="topup-item" onclick="buyTopup('1000 TikTok Coins', 12)">
+          <strong>1,000 Coins</strong>
+          <span>TikTok Live</span>
+          <button>$12</button>
+        </div>
+        <div class="topup-item" onclick="buyTopup('IG Growth Audit', 15)">
+          <strong>Growth & Security</strong>
+          <span>Instagram Pro</span>
+          <button>$15</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Owner Revenue & Vault Stats -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-chart-line"></i> Vault Revenue & Analytics</h3>
+        <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+      </div>
+      <div id="adminStatsBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Modular Scripts -->
+  <script type="module" src="firebase-init.js"></script>
+  <script type="module" src="listings.js"></script>
+  <script type="module" src="escrow.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+    </html>
+  
